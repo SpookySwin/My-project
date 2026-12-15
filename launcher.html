@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  FC MOBILE 26 · СБОРЩИК «ИГРА + ПАТЧ»
+  Сохрани этот файл как fifa7-launcher.html и открой в браузере.
+  Он сам скачает твой fifa7.html с GitHub, вшьёт патч «Вратарь +
+  Камера» прямо в код игры и даст: ▶ играть сразу, 💾 скачать
+  готовый объединённый файл, 📋 скопировать полный код.
+============================================================ -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FC MOBILE 26 · Игра + Патч</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/russo-one@5.2.5/index.css">
+<style>
+:root{
+--bg:#080B10;--srf:#111722;--ovl:#18202F;--line:#28324C;--txt:#EDF2FF;--dim:#8C99B8;
+--lime:#C8FF1E;--blue:#2E7CFF;--info:#35D0FF;--amber:#FFB020;--red:#FF3B5C;--mag:#FF4FD8;--ok:#3BE381;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-width:thin;scrollbar-color:#8fbe00 #0b1018}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b1018;border-radius:8px;border:1px solid #1b2436}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--lime),#63b800 60%,var(--blue));border-radius:8px;border:2px solid #0b1018}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#e2ff7a,var(--lime))}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-weight:600;min-height:100svh;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(90% 70% at 12% 0%,rgba(46,124,255,.22),transparent 60%),
+ radial-gradient(80% 70% at 92% 100%,rgba(200,255,30,.15),transparent 60%),
+ radial-gradient(60% 50% at 80% 10%,rgba(255,79,216,.08),transparent 60%),
+ linear-gradient(165deg,#0a0e14,#080b10)}
+#bg::before{content:'';position:absolute;left:-140px;bottom:-160px;width:420px;height:420px;border-radius:50%;border:2px solid rgba(200,255,30,.10)}
+#bg::after{content:'';position:absolute;left:60px;bottom:-160px;top:0;width:2px;background:rgba(200,255,30,.07)}
+.streaks{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.streaks i{position:absolute;top:-20%;height:150%;width:100px;background:linear-gradient(180deg,transparent,rgba(200,255,30,.12),transparent);transform:skewX(-18deg);animation:drift 9s linear infinite}
+.streaks i:nth-child(2){left:30%;width:150px;background:linear-gradient(180deg,transparent,rgba(46,124,255,.15),transparent);animation-duration:13s;animation-delay:-4s}
+.streaks i:nth-child(3){left:62%;background:linear-gradient(180deg,transparent,rgba(255,79,216,.09),transparent);animation-duration:11s;animation-delay:-7s}
+.streaks i:nth-child(4){left:85%;width:70px;background:linear-gradient(180deg,transparent,rgba(255,176,32,.11),transparent);animation-duration:15s;animation-delay:-2s}
+@keyframes drift{from{transform:skewX(-18deg) translateX(-32vw)}to{transform:skewX(-18deg) translateX(122vw)}}
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.7) 0 1px,transparent 1px 3px);animation:grain 5s steps(6) infinite}
+@keyframes grain{0%{transform:translateY(0)}100%{transform:translateY(3px)}}
+#wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:14px;padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+#top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;animation:fadeUp .5s cubic-bezier(.2,.9,.3,1) both}
+.logo{font-family:'Russo One',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:clamp(22px,4.6vw,34px);font-style:italic;letter-spacing:1px;transform:skewX(-4deg);background:linear-gradient(92deg,var(--lime),var(--info) 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(46,124,255,.45))}
+.tag{font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,176,32,.5);background:rgba(255,176,32,.12);border-radius:7px;padding:4px 9px}
+.ball{margin-left:auto;font-size:26px;animation:spin 6s linear infinite;filter:drop-shadow(0 0 12px rgba(200,255,30,.4))}
+body.loading .ball{animation-duration:1.1s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(165deg,rgba(28,37,55,.92),rgba(16,22,34,.96));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.diag{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+#stage{display:flex;flex-direction:column;gap:12px;animation:fadeUp .55s .08s cubic-bezier(.2,.9,.3,1) both}
+h1{font-family:'Russo One',-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:900;text-transform:uppercase;font-style:italic;letter-spacing:.5px;font-size:clamp(20px,3.6vw,28px);transform:skewX(-3deg)}
+h1 em{font-style:italic;color:var(--lime);text-shadow:0 0 18px rgba(200,255,30,.6)}
+.sub{color:var(--dim);font-size:clamp(12px,2vw,14px);line-height:1.5}
+.sub b{color:var(--txt)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:800;padding:6px 10px;border-radius:9px;border:1px solid;letter-spacing:.2px}
+.chip.lime{color:var(--lime);border-color:rgba(200,255,30,.45);background:rgba(200,255,30,.10)}
+.chip.blue{color:#A8C8FF;border-color:rgba(46,124,255,.5);background:rgba(46,124,255,.12)}
+.chip.mag{color:#FFB3EC;border-color:rgba(255,79,216,.45);background:rgba(255,79,216,.10)}
+.aprow{display:flex;align-items:center;gap:10px}
+.lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;font-weight:800}
+.toggle{width:52px;height:28px;border-radius:20px;background:#28324C;border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8C99B8;transition:all .2s}
+.toggle.on{background:linear-gradient(90deg,#5f9200,var(--lime))}
+.toggle.on::after{left:27px;background:#08110A}
+#loadbar{height:12px;border-radius:6px;background:#0c1119;border:1px solid var(--line);overflow:hidden}
+#loadfill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--info),var(--lime));transition:width .25s;box-shadow:0 0 16px rgba(200,255,30,.9)}
+#loadfill.indet{width:100%!important;opacity:.55;background:linear-gradient(90deg,var(--blue),var(--info),var(--lime),var(--blue));background-size:300% 100%;animation:slide 1.4s linear infinite;transition:none}
+@keyframes slide{from{background-position:0 0}to{background-position:300% 0}}
+#pct{font-size:12px;font-weight:900;color:var(--info);letter-spacing:.6px;min-height:16px}
+#log{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#8fbe00 #0b1018}
+.ln{background:linear-gradient(120deg,rgba(18,25,38,.94),rgba(28,37,55,.88));border-left:3px solid var(--info);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;animation:tickin .3s cubic-bezier(.2,.9,.3,1);word-break:break-word}
+.ln.ok{border-left-color:var(--lime);color:#E9FFC2}
+.ln.warn{border-left-color:var(--amber);color:#FFE1A8}
+.ln.err{border-left-color:var(--red);color:#FFA7B8}
+@keyframes tickin{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
+#meta{display:none;font-size:11.5px;font-weight:800;color:var(--dim);border:1px dashed var(--line);border-radius:9px;padding:8px 11px}
+#meta.on{display:block;animation:tickin .3s ease}
+#actions{display:none;flex-direction:column;gap:9px}
+#actions.on{display:flex;animation:fadeUp .4s ease both}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#08110A;background:linear-gradient(120deg,var(--lime),#8FE000);padding:14px 20px;font-size:clamp(13px,2vw,15px);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);transition:transform .12s,filter .12s;min-height:50px;box-shadow:0 6px 18px rgba(143,224,0,.22);text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.96);filter:brightness(1.25)}
+.btn.blue{background:linear-gradient(120deg,var(--blue),#7FB2FF);color:#fff;box-shadow:0 6px 18px rgba(46,124,255,.28)}
+.btn.amber{background:linear-gradient(120deg,var(--amber),#FFD98F);box-shadow:0 6px 18px rgba(255,176,32,.25)}
+.btn.ghost{background:rgba(26,34,51,.85);color:var(--txt);border:1px solid var(--line);clip-path:none;border-radius:11px;box-shadow:none;min-height:44px;font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#errbox{display:none;flex-direction:column;gap:10px;border:1px solid rgba(255,59,92,.55);background:rgba(255,59,92,.08);border-radius:12px;padding:12px}
+#errbox.on{display:flex;animation:fadeUp .35s ease both}
+#errbox p{font-size:13px;color:#FFC2CD;line-height:1.5}
+#foot{font-size:11px;color:var(--dim);text-align:center;line-height:1.6;animation:fadeUp .6s .16s ease both}
+#foot a{color:var(--info);text-decoration:none;font-weight:800}
+#toast{position:fixed;bottom:calc(18px + var(--sab));left:50%;transform:translateX(-50%) translateY(20px);z-index:90;background:linear-gradient(120deg,#1B2436,#101724);border:1px solid var(--lime);border-radius:13px;padding:10px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 34px rgba(0,0,0,.65);max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:520px){.row2{grid-template-columns:1fr}.ball{font-size:22px}}
+</style>
+</head>
+<body class="loading">
+<div id="bg"></div>
+<div class="streaks"><i></i><i></i><i></i><i></i></div>
+<div id="grain"></div>
+
+<main id="wrap">
+  <header id="top">
+    <div class="logo">FC MOBILE 26</div>
+    <div class="tag">Patch Launcher</div>
+    <span class="ball">⚽</span>
+  </header>
+
+  <section id="stage" class="panel diag">
+    <h1>Игра <em>+</em> патч</h1>
+    <p class="sub">Загружаю твой <b>fifa7.html</b> из GitHub и вшиваю патч «Вратарь + Камера» прямо в код игры. На выходе — один цельный файл, без ручной правки.</p>
+    <div class="chips">
+      <span class="chip lime">🧤 Управление вратарём после сейва</span>
+      <span class="chip blue">📺 Камера ближе · без слепой зоны у аута</span>
+      <span class="chip mag">🎥 Вращение камеры свайпом справа</span>
+    </div>
+    <div class="aprow">
+      <div id="autoplay" class="toggle" role="switch" aria-checked="false" tabindex="0"></div>
+      <span class="lbl">Автозапуск игры при открытии</span>
+    </div>
+    <div id="loadbar"><div id="loadfill"></div></div>
+    <div id="pct">0%</div>
+    <div id="log"></div>
+    <div id="meta"></div>
+    <div id="actions">
+      <button id="play" class="btn">▶ Играть сейчас</button>
+      <button id="dl" class="btn blue">💾 Скачать полный код (игра + патч)</button>
+      <div class="row2">
+        <button id="cp" class="btn ghost">📋 Копировать код</button>
+        <button id="rf" class="btn ghost">↻ Обновить с GitHub</button>
+      </div>
+    </div>
+    <div id="errbox">
+      <p>Не удалось загрузить fifa7.html. Проверь интернет и попробуй ещё раз — репозиторий должен быть публичным.</p>
+      <div class="row2">
+        <button id="retry" class="btn amber">↻ Повторить</button>
+        <a class="btn ghost" href="https://github.com/SpookySwin/My-project" target="_blank" rel="noopener">Открыть репозиторий</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="foot">Источник: <a href="https://github.com/SpookySwin/My-project" target="_blank" rel="noopener">github.com/SpookySwin/My-project</a> · патч внедряется автоматически перед &lt;/body&gt;, после кода игры</footer>
+</main>
+<div id="toast"></div>
+
+<script type="text/plain" id="patchsrc">
+(function(){
+'use strict';
+if(window.__FCM_GK_CAM_PATCH__)return;
+
+/* ---------- ожидание глобалов игры ---------- */
+function gameReady(){
+  try{
+    return typeof M!=='undefined'&&typeof V!=='undefined'&&typeof IN!=='undefined'
+      &&typeof THREE!=='undefined'&&typeof kickBall==='function'
+      &&typeof joyWorld==='function'&&typeof userShoot==='function'
+      &&typeof userPass==='function'&&typeof userCross==='function';
+  }catch(e){return false}
+}
+let bootTries=0;
+const bootTimer=setInterval(function(){
+  bootTries++;
+  if(gameReady()){clearInterval(bootTimer);install();}
+  else if(bootTries>150){clearInterval(bootTimer);fail();}
+},200);
+
+function fail(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:999;background:#1B2436;border:1px solid #FF3B5C;color:#FFA7B8;border-radius:12px;padding:10px 16px;font:700 13px -apple-system,Segoe UI,Roboto,sans-serif;max-width:86vw;text-align:center';
+  d.textContent='⚠️ Патч «Вратарь+Камера» не нашёл код игры. Убедись, что блок вставлен в fifa7.html перед </body>, после основного скрипта.';
+  document.body.appendChild(d);
+}
+
+function install(){
+window.__FCM_GK_CAM_PATCH__=true;
+const V3=THREE.Vector3;
+const cl=function(v,a,b){return Math.max(a,Math.min(b,v))};
+const say=function(m,c){try{ticker(m,c||'blue')}catch(e){}};
+const buzz=function(p){try{vibrate(p)}catch(e){}};
+const $id=function(id){return document.getElementById(id)};
+
+/* ================= СОСТОЯНИЕ ================= */
+const cam={
+  tvZoom:.72, S:new V3(), sInit:false,
+  yaw:0, pitch:.34, dist:8.2,
+  pos:new V3(), look:new V3(), bInit:false, snap:false,
+  lastDir:0
+};
+let gk=null;
+let lastT=performance.now(), frameStamp=-1, hinted=false;
+
+const userEnt=function(){return M.ents[M.userIdx]};
+const gkActive=function(){return !!(gk&&M.ball.owner===gk.ent&&M.state==='play')};
+function nearestOut(team,p){
+  let best=null,bd=1e18;
+  for(const e of M.ents){
+    if(e.team!==team||!e.onPitch||e.role==='GK')continue;
+    const d=(e.pos.x-p.x)*(e.pos.x-p.x)+(e.pos.z-p.z)*(e.pos.z-p.z);
+    if(d<bd){bd=d;best=e}
+  }
+  return best;
+}
+function findMesh(o){for(const k in o){const v=o[k];if(v&&v.isObject3D)return v}return null}
+function setLbl(id,txt){const el=$id(id);if(el&&el.textContent!==txt)el.textContent=txt}
+function restoreLabels(){
+  const atk=M.ball.owner&&M.ball.owner.team===0;
+  setLbl('bA',atk?'УДАР':'ОТБОР');setLbl('bB',atk?'ПАС':'СМЕНА');
+  setLbl('bC',atk?'НАВЕС':'ПРЕССИНГ');setLbl('bD','РЫВОК');
+}
+
+/* ================= УПРАВЛЕНИЕ ВРАТАРЁМ ================= */
+function gkClear(power){
+  const e=gk.ent,w=joyWorld();let dx,dz;
+  if(w.mag>.2){dx=w.x;dz=w.z}else{dx=M.teams[0].attackDir;dz=0}
+  const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
+  const t=new V3(cl(e.pos.x+dx*46,-50,50),0,cl(e.pos.z+dz*46,-30,30));
+  kickBall(e,t,25+(power||.5)*7,6.2,'pass');
+  say('🦵 Вратарь выбил мяч вперёд','blue');
+}
+function gkWing(){
+  const e=gk.ent,w=joyWorld();
+  const side=w.mag>.2?(Math.sign(w.z)||1):(Math.random()<.5?-1:1);
+  kickBall(e,new V3(M.teams[0].attackDir*32,0,side*24),23,5.4,'cross');
+  say('🎯 Вратарь выбросил мяч на фланг','blue');
+}
+const oShoot=userShoot,oPass=userPass,oCross=userCross;
+userShoot=function(p){if(gkActive())gkClear(p);else oShoot(p)};
+userPass=function(){
+  if(gkActive()){oPass();if(M.ball.owner!==gk.ent)say('🧤 Вратарь ввёл мяч пасом','blue')}
+  else oPass();
+};
+userCross=function(){if(gkActive())gkWing();else oCross()};
+
+function engage(e){
+  gk={ent:e,pos:e.pos.clone(),vel:new V3(),t:0,mesh:findMesh(e),ballMesh:findMesh(M.ball)};
+  M.userIdx=M.ents.indexOf(e);
+  say('🧤 Вратарь поймал мяч — ты управляешь им! ПАС · ВЫБИТЬ · НАВЕС','gold');buzz(25);
+}
+function disengage(){
+  if(!gk)return;
+  gk=null;
+  const n=nearestOut(0,M.ball.pos);
+  if(n)M.userIdx=M.ents.indexOf(n);
+  restoreLabels();
+}
+
+/* ================= ХОК ПОСЛЕ КАДРА ИГРЫ ================= */
+function postFrame(t){
+  if(t===frameStamp)return;frameStamp=t;
+  const dt=cl((t-lastT)/1000,0,.05);lastT=t;
+  const hud=$id('hud'),hudOn=!!(hud&&hud.classList.contains('on'));
+  const ui=$id('gkcamui');if(ui)ui.style.display=hudOn?'flex':'none';
+  if(!M.active){if(gk)gk=null;cam.sInit=false;cam.bInit=false;hinted=false;return}
+
+  const dir=M.teams[0].attackDir;
+  if(dir!==cam.lastDir){cam.lastDir=dir;cam.bInit=false}
+
+  const b=M.ball,o=b.owner;
+  if(o&&o.role==='GK'&&o.team===0&&o.onPitch&&M.state==='play'){
+    if(!gk||gk.ent!==o)engage(o);
+    gk.t+=dt;
+    const w=joyWorld(),sp=(IN.btn&&IN.btn.D)?9.2:6.4;
+    if(w.mag>.12){
+      const L=Math.hypot(w.x,w.z)||1;
+      gk.vel.set(w.x/L*sp,0,w.z/L*sp);
+      o.dir=Math.atan2(gk.vel.x,gk.vel.z);
+    }else gk.vel.set(0,0,0);
+    gk.pos.x=cl(gk.pos.x+gk.vel.x*dt,-51.5,51.5);
+    gk.pos.z=cl(gk.pos.z+gk.vel.z*dt,-32.5,32.5);
+    gk.pos.y=0;
+    o.pos.copy(gk.pos);o.vel.copy(gk.vel);
+    o.holdT=2;o.cool=0;
+    M.gkProtectT=Math.max(M.gkProtectT||0,.35);M.gkProtectTeam=0;
+    b.pos.set(gk.pos.x+Math.sin(o.dir)*.5,.95,gk.pos.z+Math.cos(o.dir)*.5);
+    b.vel.set(0,0,0);
+    M.userIdx=M.ents.indexOf(o);
+    const pn=$id('pname');if(pn)pn.textContent=o.name+' · ВРТ';
+    const st=$id('stam');if(st)st.style.width=Math.round((o.stamina==null?1:o.stamina)*100)+'%';
+    setLbl('bA','ВЫБИТЬ');setLbl('bB','ПАС');setLbl('bC','НАВЕС');setLbl('bD','РЫВОК');
+    if(gk.t>8){gkClear(.8);say('⏱️ 8 секунд — вратарь выбивает мяч','gold')}
+  }else if(gk)disengage();
+
+  if(!hinted&&M.state==='play'){
+    hinted=true;
+    say('🎥 Свайп справа — поворот камеры (вид за игроком) · ＋/－ — зум','blue');
+  }
+}
+const oRAF=window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame=function(cb){
+  return oRAF(function(t){cb(t);try{postFrame(t)}catch(e){}});
+};
+
+/* ================= КАМЕРА: ХОК ПЕРЕД РЕНДЕРОМ ================= */
+const _f=new V3(),_gt=new V3(),_want=new V3(),_look=new V3();
+let lastRT=0;
+function beforeRender(c){
+  if(!M.active||!c.isPerspectiveCamera)return;
+  if(Math.abs(c.aspect-innerWidth/Math.max(1,innerHeight))>.02)return;
+  const now=performance.now(),dt=cl((now-(lastRT||now))/1000,0,.05);lastRT=now;
+
+  if(gkActive()){
+    gk.ent.pos.copy(gk.pos);
+    if(gk.mesh){gk.mesh.position.x=gk.pos.x;gk.mesh.position.z=gk.pos.z}
+    if(gk.ballMesh)gk.ballMesh.position.copy(M.ball.pos);
+  }
+
+  const mode=V.camMode;
+  if(['goal','replay','freekick','penalty','half','ft','soEnd'].indexOf(M.state)>=0)return;
+  if(mode!=='tv'&&mode!=='behind')return;
+  const u=userEnt(),b=M.ball;
+
+  if(mode==='tv'){
+    cam.bInit=false;
+    c.getWorldDirection(_f);if(_f.y>-.08)return;
+    const tt=-c.position.y/_f.y;
+    _gt.copy(c.position).addScaledVector(_f,tt);
+    _want.copy(b.pos);
+    if(u&&u.onPitch){
+      _want.lerp(u.pos,.62);
+      const dx=_want.x-u.pos.x,dz=_want.z-u.pos.z,d=Math.hypot(dx,dz);
+      if(d>11){_want.x=u.pos.x+dx/d*11;_want.z=u.pos.z+dz/d*11}
+    }
+    _want.x=cl(_want.x,-47,47);_want.z=cl(_want.z,-31,31);_want.y=0;
+    if(!cam.sInit){cam.S.copy(_gt);cam.sInit=true}
+    cam.S.lerp(_want,1-Math.exp(-dt*5));
+    const od=c.position.distanceTo(_gt),nd=Math.max(17,od*cam.tvZoom);
+    c.position.copy(cam.S).addScaledVector(_f,-nd);
+    c.lookAt(cam.S.x,.6,c.S.z);
+  }else{
+    cam.sInit=false;
+    if(!u||!u.onPitch)return;
+    if(!cam.bInit){
+      cam.yaw=Math.atan2(M.teams[0].attackDir,0);cam.pitch=.34;cam.dist=8.2;
+      cam.bInit=true;cam.snap=true;
+    }
+    const cp=Math.cos(cam.pitch),fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw);
+    _want.set(u.pos.x-fx*cam.dist*cp,u.pos.y+cam.dist*Math.sin(cam.pitch)+1.5,u.pos.z-fz*cam.dist*cp);
+    _look.set(u.pos.x+fx*6,u.pos.y+1.35,u.pos.z+fz*6);
+    if(cam.snap){cam.pos.copy(_want);cam.look.copy(_look);cam.snap=false}
+    else{const k=1-Math.exp(-dt*12);cam.pos.lerp(_want,k);cam.look.lerp(_look,k)}
+    c.position.copy(cam.pos);c.lookAt(cam.look);
+  }
+}
+const oRender=THREE.WebGLRenderer.prototype.render;
+THREE.WebGLRenderer.prototype.render=function(scene,camera){
+  try{beforeRender(camera)}catch(e){}
+  return oRender.call(this,scene,camera);
+};
+
+/* ================= UI: ЗУМ И СБРОС ================= */
+const css=document.createElement('style');
+css.textContent=
+ '#gkcamui{position:fixed;z-index:25;right:calc(10px + env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));display:none;flex-direction:column;gap:6px}'+
+ '#gkcamui button{width:40px;height:40px;border-radius:12px;border:1px solid #28324C;background:linear-gradient(160deg,rgba(30,40,60,.92),rgba(16,22,34,.92));color:#EDF2FF;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,box-shadow .1s,border-color .1s}'+
+ '#gkcamui button:active{transform:scale(.88);border-color:#C8FF1E;box-shadow:0 0 14px rgba(200,255,30,.5)}'+
+ '#gkcamui #zreset{color:#C8FF1E;font-size:15px}';
+document.head.appendChild(css);
+const ui=document.createElement('div');
+ui.id='gkcamui';
+ui.innerHTML='<button id="zin" title="Ближе">＋</button><button id="zout" title="Дальше">－</button><button id="zreset" title="Сброс камеры">⟲</button>';
+document.body.appendChild(ui);
+function zoom(k){
+  cam.tvZoom=cl(cam.tvZoom*k,.5,1.25);
+  cam.dist=cl(cam.dist*k,4.5,15);
+}
+$id('zin').addEventListener('click',function(){zoom(.86)});
+$id('zout').addEventListener('click',function(){zoom(1/.86)});
+$id('zreset').addEventListener('click',function(){cam.bInit=false;cam.tvZoom=.72;say('🎥 Камера сброшена','blue')});
+
+/* ================= ВРАЩЕНИЕ КАМЕРЫ СВАЙПОМ ================= */
+let drag=null,lastTap=0;
+window.addEventListener('pointerdown',function(e){
+  const hud=$id('hud');
+  if(!hud||!hud.classList.contains('on'))return;
+  if(e.target&&e.target.closest&&e.target.closest('.abtn,#hudicons,#gkcamui,#scorebar,#pauseov,#halfov'))return;
+  if(e.clientX<innerWidth*.46)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const now=performance.now();
+  if(now-lastTap<300){cam.bInit=false;cam.tvZoom=.72;say('🎥 Камера сброшена','blue')}
+  lastTap=now;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+},{passive:true});
+window.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(V.camMode==='behind'){
+    cam.yaw-=dx*.0062;
+    cam.pitch=cl(cam.pitch+dy*.0045,.12,1.05);
+  }
+},{passive:true});
+function endDrag(e){if(drag&&e.pointerId===drag.id)drag=null}
+window.addEventListener('pointerup',endDrag,{passive:true});
+window.addEventListener('pointercancel',endDrag,{passive:true});
+window.addEventListener('wheel',function(e){
+  const hud=$id('hud');
+  if(!hud||!hud.classList.contains('on'))return;
+  zoom(Math.exp(e.deltaY*.0012));
+},{passive:true});
+
+say('✅ Патч «Вратарь + Камера» установлен','gold');
+}
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var PATCH=$('patchsrc').textContent.replace(/^\s+/,'');
+var SOURCES=[
+  'https://raw.githubusercontent.com/SpookySwin/My-project/main/fifa7.html',
+  'https://cdn.jsdelivr.net/gh/SpookySwin/My-project@main/fifa7.html',
+  'https://raw.githack.com/SpookySwin/My-project/main/fifa7.html'
+];
+var merged=null,launched=false,busy=false,toastTimer=0,autoTimer=0;
+var fill=$('loadfill'),pctEl=$('pct'),logBox=$('log');
+var forcedAuto=new URLSearchParams(location.search).has('autoplay');
+
+function log(msg,type){
+  var d=document.createElement('div');
+  d.className='ln '+(type||'info');
+  d.textContent=msg;
+  logBox.appendChild(d);
+  logBox.scrollTop=logBox.scrollHeight;
+}
+function prog(p,kb){
+  if(p==null){fill.classList.add('indet');pctEl.textContent=kb||'загрузка…'}
+  else{fill.classList.remove('indet');fill.style.width=Math.min(100,p)+'%';pctEl.textContent=Math.round(Math.min(100,p))+'%'+(kb?' · '+kb:'')}
+}
+function toast(m){
+  var t=$('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},2600);
+}
+function host(u){try{return new URL(u).host}catch(e){return u}}
+function kb(n){return Math.round(n/1024)+' КБ'}
+function saveCache(text,url){try{localStorage.setItem('fcm26_cache',JSON.stringify({t:Date.now(),url:url,src:text}))}catch(e){}}
+function readCache(){try{var c=JSON.parse(localStorage.getItem('fcm26_cache')||'null');if(c&&c.src&&c.src.length>20000)return c}catch(e){}return null}
+function autoplayOn(){try{return localStorage.getItem('fcm26_autoplay')==='1'}catch(e){return false}}
+
+function fetchTimeout(url,ms,force){
+  var ctl=new AbortController();
+  var to=setTimeout(function(){ctl.abort()},ms);
+  var u=force?url+(url.indexOf('?')<0?'?':'&')+'v='+Date.now():url;
+  return fetch(u,{signal:ctl.signal,cache:force?'no-store':'default'}).then(
+    function(r){clearTimeout(to);return r},
+    function(e){clearTimeout(to);throw e}
+  );
+}
+function readBody(res,onChunk){
+  if(!res.body||!res.body.getReader){
+    return res.text().then(function(t){onChunk(t.length);return t});
+  }
+  var reader=res.body.getReader(),dec=new TextDecoder('utf-8'),parts=[],got=0;
+  function pump(){
+    return reader.read().then(function(r){
+      if(r.done){parts.push(dec.decode());return parts.join('')}
+      parts.push(dec.decode(r.value,{stream:true}));
+      got+=r.value.length;onChunk(got);
+      return pump();
+    });
+  }
+  return pump();
+}
+function attempt(url,force){
+  log('→ '+host(url),'info');
+  return fetchTimeout(url,15000,force).then(function(res){
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var total=parseInt(res.headers.get('Content-Length')||'0',10);
+    return readBody(res,function(got){prog(total>0?got/total*100:null,kb(got))}).then(function(text){
+      if(text.length<20000||text.indexOf('FC MOBILE 26')<0||!/<\/html>/i.test(text))throw new Error('получен не файл игры');
+      log('✓ Источник: '+host(url),'ok');
+      log('📦 Загружено '+kb(text.length)+' · '+text.split('\n').length+' строк','ok');
+      saveCache(text,url);
+      return {text:text,url:url,cached:false};
+    });
+  }).catch(function(e){
+    log('✗ '+host(url)+': '+((e&&e.message)||e),'err');
+    throw e;
+  });
+}
+function load(force){
+  if(busy)return Promise.reject(new Error('busy'));
+  busy=true;merged=null;
+  logBox.innerHTML='';
+  $('actions').classList.remove('on');$('meta').classList.remove('on');$('errbox').classList.remove('on');
+  document.body.classList.add('loading');
+  prog(0,'');
+  log('🔌 Загружаю fifa7.html из SpookySwin/My-project…','info');
+  var chain=Promise.reject(new Error('start'));
+  SOURCES.forEach(function(url){chain=chain.catch(function(){return attempt(url,force)})});
+  return chain.catch(function(){
+    var c=readCache();
+    if(c){
+      log('📴 Сеть недоступна — беру сохранённую копию от '+new Date(c.t).toLocaleString('ru-RU'),'warn');
+      return {text:c.src,url:c.url,cached:true};
+    }
+    throw new Error('no-source');
+  }).then(function(d){busy=false;return d},function(e){busy=false;throw e});
+}
+function build(src){
+  if(src.indexOf('__FCM_GK_CAM_PATCH__')>=0){
+    log('🧩 Патч уже присутствует в файле — внедрение не требуется','ok');
+    return src;
+  }
+  var tag='<scr'+'ipt>\n/* ===== PATCH: GK CONTROL + CAMERA ===== */\n'+PATCH+'\n</scr'+'ipt>\n';
+  var m=src.match(/<\/body\s*>/i);
+  if(m){
+    var i=src.indexOf(m[0]);
+    log('🧩 Патч внедрён перед </body> — сразу после кода игры','ok');
+    return src.slice(0,i)+tag+src.slice(i);
+  }
+  var h=src.match(/<\/html\s*>/i);
+  if(h){var j=src.indexOf(h[0]);log('🧩 Патч внедрён перед </html>','ok');return src.slice(0,j)+tag+src.slice(j)}
+  log('🧩 Патч добавлен в конец файла','warn');
+  return src+'\n'+tag;
+}
+function ready(data){
+  merged=build(data.text);
+  prog(100,kb(merged.length));
+  var meta=$('meta');
+  meta.textContent='📄 '+kb(merged.length)+' · '+merged.split('\n').length+' строк · источник: '+host(data.url)+(data.cached?' (кэш)':'')+' · патч ✓';
+  meta.classList.add('on');
+  $('actions').classList.add('on');
+  document.body.classList.remove('loading');
+  log('✅ Сборка готова: игра + патч в одном файле','ok');
+  if(forcedAuto||autoplayOn()){
+    log('🚀 Автозапуск…','info');
+    clearTimeout(autoTimer);
+    autoTimer=setTimeout(function(){if(forcedAuto||autoplayOn())play()},900);
+  }
+}
+function showError(){
+  document.body.classList.remove('loading');
+  prog(0,'');
+  $('errbox').classList.add('on');
+}
+function play(){
+  if(launched||!merged)return;
+  launched=true;
+  clearTimeout(toastTimer);clearTimeout(autoTimer);
+  try{document.open();document.write(merged);document.close()}
+  catch(e){launched=false;toast('⚠️ Не удалось запустить: '+e.message)}
+}
+function download(){
+  if(!merged)return;
+  var b=new Blob([merged],{type:'text/html;charset=utf-8'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a');
+  a.href=u;a.download='fifa7-patched.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  toast('💾 Сохранён fifa7-patched.html ('+kb(merged.length)+')');
+}
+function copyCode(){
+  if(!merged)return;
+  function ok(){toast('📋 Полный код скопирован ('+kb(merged.length)+')')}
+  function fb(){
+    var ta=document.createElement('textarea');
+    ta.value=merged;ta.style.cssText='position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');ok()}catch(e){toast('⚠️ Копирование недоступно — используй «Скачать»')}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(merged).then(ok,fb)}else fb();
+}
+function refresh(force){
+  if(busy)return;
+  load(force).then(ready).catch(showError);
+}
+
+/* ---------- события ---------- */
+$('play').addEventListener('click',play);
+$('dl').addEventListener('click',download);
+$('cp').addEventListener('click',copyCode);
+$('rf').addEventListener('click',function(){refresh(true)});
+$('retry').addEventListener('click',function(){refresh(false)});
+var ap=$('autoplay');
+function syncAp(){var v=autoplayOn();ap.classList.toggle('on',v);ap.setAttribute('aria-checked',v?'true':'false')}
+function toggleAp(){
+  var v=!autoplayOn();
+  try{localStorage.setItem('fcm26_autoplay',v?'1':'0')}catch(e){}
+  syncAp();
+  toast(v?'🚀 Автозапуск включён':'Автозапуск выключен');
+}
+ap.addEventListener('click',toggleAp);
+ap.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleAp()}});
+syncAp();
+window.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&merged&&!launched&&document.activeElement===document.body)play();
+});
+
+/* ---------- старт ---------- */
+load(false).then(ready).catch(showError);
+})();
+</script>
+</body>
+</html>
